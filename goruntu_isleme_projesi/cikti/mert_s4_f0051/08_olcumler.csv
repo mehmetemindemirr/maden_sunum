@@ -1,0 +1,11 @@
+﻿asama,ortalama,std,keskinlik
+1-ham gri,64.0,64.6,661.6
+2-gamma,94.7,67.9,554.2
+3-log,0.0,0.0,0.0
+4-hist.esitleme,130.1,70.6,592.0
+5-CLAHE,82.7,69.6,1179.4
+6-gamma+CLAHE,96.9,69.5,1081.0
+7-ortalama,96.9,66.5,34.8
+8-gauss,96.9,67.0,46.0
+9-medyan,96.7,68.3,269.6
+10-keskin,96.8,74.4,5274.9
