@@ -1,29 +1,15 @@
-"""
-segmentasyon.py — Aşama 7: Segmentasyon
-Bu modülde: Otsu eşikleme, HSV renk tabanlı segmentasyon, bağlı bileşen analizi ve watershed bulunur.
-Tek başına çalıştırma:  python -m modules.segmentasyon <goruntu_yolu>
-"""
 import sys
 import cv2
 import numpy as np
 
 
 def otsu_esikle(gri):
-    """
-    Otsu eşikleme: histograma bakıp görüntüyü iki sınıfa (parlak / koyu) en iyi ayıran eşiği kendisi bulur.
-    Döndürür: (eşik değeri, ikili görüntü)
-    """
     esik, ikili = cv2.threshold(gri, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     return esik, ikili
 
 
 def renk_maskesi(bgr, araliklar):
-    """
-    Renk tabanlı segmentasyon. Görüntü HSV'ye çevrilir (H: renk tonu, S: doygunluk, V: parlaklık)
-    ve verilen aralıklardaki pikseller beyaz (255) yapılır.
-    araliklar: [(alt_hsv, ust_hsv), ...]  -> birden fazla aralık varsa maskeler birleştirilir
-    (kırmızı renk HSV'de hem 0 civarında hem 179 civarında olduğu için iki aralık gerekir).
-    """
+   
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
     maske = np.zeros(hsv.shape[:2], dtype=np.uint8)
     for alt, ust in araliklar:
@@ -32,16 +18,7 @@ def renk_maskesi(bgr, araliklar):
 
 
 def bagli_bilesenler(maske, min_oran, max_oran, min_doluluk=0.0, max_en_boy=100):
-    """
-    Maskedeki beyaz bölgeleri tek tek nesne olarak etiketler ve şunları eler:
-      - alanı görüntü alanının min_oran'ından küçük olanlar (gürültü)
-      - alanı max_oran'ından büyük olanlar (ör. koca makine)
-      - doluluğu min_doluluk'tan küçük olanlar. Doluluk = nesne alanı / çevreleyen kutunun alanı.
-        Baret gibi derli toplu nesnelerde yüksektir; çamur, kum gibi dağınık/parçalı lekelerde düşüktür.
-      - kutunun en/boy oranı (uzun kenar / kısa kenar) max_en_boy'dan büyük olanlar.
-        Baret yaklaşık karedir; makinenin uzun, ince sarı direkleri bu filtreye takılır.
-    Döndürür: (temiz_maske, nesne_listesi). Her nesne: alan, x, y, genislik, yukseklik.
-    """
+ 
     toplam = maske.shape[0] * maske.shape[1]
     sayi, etiketler, istatistik, _ = cv2.connectedComponentsWithStats(maske, connectivity=8)
     temiz = np.zeros_like(maske)
@@ -57,13 +34,7 @@ def bagli_bilesenler(maske, min_oran, max_oran, min_doluluk=0.0, max_en_boy=100)
 
 
 def watershed_uygula(bgr, maske, oran=0.45):
-    """
-    Watershed: birbirine değen nesneleri ayırmak için kullanılır.
-      1) Mesafe haritası: her beyaz pikselin en yakın siyah piksele uzaklığı (nesnenin ortası = yüksek değer)
-      2) Mesafenin yüksek olduğu bölgeler "kesin nesne" işaretleri (marker) olur
-      3) İşaretlerden başlayıp "su yükseltilir"; sular birleştiği yere sınır çizilir.
-    Döndürür: etiket matrisi (-1: sınır, 1: arka plan, 2 ve üstü: nesneler)
-    """
+  
     mesafe = cv2.distanceTransform(maske, cv2.DIST_L2, 5)
     if mesafe.max() == 0:
         return np.ones(maske.shape, dtype=np.int32)
@@ -79,7 +50,6 @@ def watershed_uygula(bgr, maske, oran=0.45):
 
 
 def kutu_ciz(resim, nesneler, yazi, renk):
-    """Her nesnenin etrafına kutu çizip üstüne yazı (ör. 'baret') yazar."""
     cikti = resim.copy()
     for n in nesneler:
         sol_ust = (n["x"], n["y"])
@@ -90,7 +60,6 @@ def kutu_ciz(resim, nesneler, yazi, renk):
 
 
 def watershed_ciz(resim, etiket):
-    """Watershed sonucunu çizer: her bölge farklı renk, sınırlar kırmızı."""
     renkli = resim.copy()
     rastgele = np.random.RandomState(1)
     for e in np.unique(etiket):
