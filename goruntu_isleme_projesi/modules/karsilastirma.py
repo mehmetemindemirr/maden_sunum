@@ -1,7 +1,3 @@
-"""
-karsilastirma.py — Aşama 8: Karşılaştırma ve ölçümler
-Bu modül görüntü işlemez; sadece ölçer ve yan yana gösterir.
-"""
 import csv
 import cv2
 import numpy as np
@@ -9,12 +5,6 @@ import matplotlib.pyplot as plt
 
 
 def olc(gri):
-    """
-    Bir gri görüntü için üç ölçüm:
-      ortalama  : parlaklık
-      std       : standart sapma = kontrast göstergesi (yüksek = daha kontrastlı)
-      keskinlik : Laplace varyansı (yüksek = daha keskin ya da daha gürültülü, düşük = daha bulanık)
-    """
     return {
         "ortalama": round(float(gri.mean()), 1),
         "std": round(float(gri.std()), 1),
@@ -23,7 +13,6 @@ def olc(gri):
 
 
 def tablo_yaz(satirlar, csv_yolu):
-    """satirlar: {asama_adi: olc() sözlüğü}. Hem CSV'ye yazar hem ekrana tablo basar."""
     with open(csv_yolu, "w", newline="", encoding="utf-8-sig") as f:
         yazici = csv.writer(f)
         yazici.writerow(["asama", "ortalama", "std", "keskinlik"])
@@ -35,7 +24,6 @@ def tablo_yaz(satirlar, csv_yolu):
 
 
 def panel_olustur(resimler, basliklar, kayit_yolu, sutun=4, baslik=None, goster=False):
-    """Görüntüleri ızgara halinde yan yana çizip PNG olarak kaydeder (gri veya renkli kabul eder)."""
     satir = int(np.ceil(len(resimler) / sutun))
     fig, eksenler = plt.subplots(satir, sutun, figsize=(4 * sutun, 4.8 * satir), constrained_layout=True)
     eksenler = np.atleast_1d(eksenler).ravel()
