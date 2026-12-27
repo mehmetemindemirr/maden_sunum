@@ -1,14 +1,9 @@
-"""
-goruntu_inceleme.py — Aşama 1-2: Görüntüyü okuma ve inceleme
-Tek başına çalıştırma:  python -m modules.goruntu_inceleme <goruntu_yolu>
-"""
 import sys
 import cv2
 import numpy as np
 
 
 def goruntu_oku(yol):
-    """Görüntüyü renkli (BGR) okur. np.fromfile sayesinde Türkçe karakterli yollarda da çalışır."""
     veri = np.fromfile(str(yol), dtype=np.uint8)
     resim = cv2.imdecode(veri, cv2.IMREAD_COLOR)
     if resim is None:
@@ -17,11 +12,6 @@ def goruntu_oku(yol):
 
 
 def boyutlandir(resim, yeni_genislik):
-    """
-    En-boy oranını koruyarak genişliği değiştirir (yükseklik orana göre hesaplanır).
-    Telefon fotoğrafları çok büyük (2419x3225) olduğu için işlemleri hızlandırmak ve
-    tüm görüntüleri aynı ölçekte karşılaştırmak amacıyla kullanılır.
-    """
     if yeni_genislik is None:
         return resim
     oran = yeni_genislik / resim.shape[1]
@@ -30,10 +20,6 @@ def boyutlandir(resim, yeni_genislik):
 
 
 def gri_mi(resim):
-    """
-    Görüntü gri seviyeli mi? Dosya renkli olsa bile üç kanal birbirine çok yakınsa
-    (ör. kızılötesi kamera çıktısı) görüntü aslında griyi temsil eder.
-    """
     if resim.ndim == 2:
         return True
     b = resim[:, :, 0].astype(int)
@@ -44,7 +30,6 @@ def gri_mi(resim):
 
 
 def bilgi_al(resim):
-    """Boyut, kanal sayısı ve temel piksel istatistiklerini sözlük olarak döndürür."""
     gri = cv2.cvtColor(resim, cv2.COLOR_BGR2GRAY) if resim.ndim == 3 else resim
     return {
         "genislik": resim.shape[1],
@@ -60,7 +45,6 @@ def bilgi_al(resim):
 
 
 def bilgi_yazdir(ad, bilgi):
-    """Bilgi sözlüğünü ekrana düzgün yazdırır."""
     print(f"\n[{ad}] Görüntü bilgisi")
     for anahtar, deger in bilgi.items():
         print(f"   {anahtar:<14}: {deger}")
